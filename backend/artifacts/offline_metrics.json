@@ -1,0 +1,154 @@
+{
+  "artifact_type": "verified_offline_benchmark_results",
+  "source_notebook": "sadproject.ipynb",
+  "dataset_name": "Kwai26 (100,000-row sample: kwai26_100k.csv, date 2026-01-15)",
+  "integrity_notice": "All metrics below are imported verbatim from verified offline runs in sadproject.ipynb. They are strictly separated from live demonstration interactions. Metrics from truncated notebook cells are explicitly marked null rather than fabricated.",
+  "dataset_split": {
+    "raw_rows": 100000,
+    "cleaned_rows": 99819,
+    "dropped_invalid_duration_rows": 181,
+    "train_interactions": 81473,
+    "val_interactions": 9173,
+    "test_interactions": 9173,
+    "unique_users_train": 12115,
+    "unique_users_val": 9173,
+    "unique_users_test": 9173,
+    "unique_videos_train": 57852
+  },
+  "candidate_generation_diagnostics": {
+    "pool_size": 500,
+    "val_candidate_recall_at_500": 0.0817,
+    "test_interaction_recall_at_500": 0.0761,
+    "test_popularity_recall_excluding_seen": 0.076,
+    "test_unique_target_recall_at_500": 0.0384,
+    "test_raw_cf_recall_at_500": 0.0126,
+    "test_normalized_cf_recall_at_500": 0.0096,
+    "test_history_aware_hybrid_recall_at_500": 0.0714,
+    "top500_unique_categories": 27,
+    "top500_category_hhi": 0.065,
+    "top500_effective_category_count": 15.37
+  },
+  "validation_ablation_results": [
+    {
+      "mode": "relevance_only",
+      "ndcg_at_5": 0.0023,
+      "precision_at_5": 0.0008,
+      "recall_at_5": 0.0038,
+      "ild": 0.9428,
+      "catalog_coverage": 1.0
+    },
+    {
+      "mode": "fixed_diversity",
+      "ndcg_at_5": 0.0023,
+      "precision_at_5": 0.0008,
+      "recall_at_5": 0.0038,
+      "ild": 0.9929,
+      "catalog_coverage": 1.0
+    },
+    {
+      "mode": "skip_only",
+      "ndcg_at_5": 0.0023,
+      "precision_at_5": 0.0008,
+      "recall_at_5": 0.0038,
+      "ild": 0.9934,
+      "catalog_coverage": 1.0
+    },
+    {
+      "mode": "homogeneity_only",
+      "ndcg_at_5": 0.0024,
+      "precision_at_5": 0.0008,
+      "recall_at_5": 0.0039,
+      "ild": 0.9904,
+      "catalog_coverage": 1.0
+    },
+    {
+      "mode": "adaptive_multiplicative",
+      "ndcg_at_5": 0.0024,
+      "precision_at_5": 0.0008,
+      "recall_at_5": 0.0039,
+      "ild": 0.9901,
+      "catalog_coverage": 1.0
+    }
+  ],
+  "test_ablation_results": [
+    {
+      "mode": "relevance_only",
+      "ndcg_at_5": 0.0024,
+      "precision_at_5": 0.0009,
+      "recall_at_5": 0.0043,
+      "ild": 0.9428,
+      "catalog_coverage": 1.0
+    },
+    {
+      "mode": "fixed_diversity",
+      "ndcg_at_5": 0.0024,
+      "precision_at_5": 0.0009,
+      "recall_at_5": 0.0043,
+      "ild": 0.9929,
+      "catalog_coverage": 1.0
+    },
+    {
+      "mode": "skip_only",
+      "ndcg_at_5": 0.0024,
+      "precision_at_5": 0.0009,
+      "recall_at_5": 0.0043,
+      "ild": 0.9933,
+      "catalog_coverage": 1.0
+    },
+    {
+      "mode": "homogeneity_only",
+      "ndcg_at_5": 0.0024,
+      "precision_at_5": 0.0009,
+      "recall_at_5": 0.0043,
+      "ild": 0.9904,
+      "catalog_coverage": 1.0
+    },
+    {
+      "mode": "adaptive_multiplicative",
+      "ndcg_at_5": 0.0024,
+      "precision_at_5": 0.0009,
+      "recall_at_5": 0.0043,
+      "ild": 0.9901,
+      "catalog_coverage": 1.0
+    }
+  ],
+  "controller_calibration_verified": [
+    {
+      "scenario": "Low skip (0.1), Low homogeneity (0.1)",
+      "q": 0.1,
+      "h": 0.1,
+      "g_multiplicative": 0.2729,
+      "gamma_multiplicative": 0.2637,
+      "g_additive": 0.31,
+      "gamma_additive": 0.286
+    },
+    {
+      "scenario": "High skip (0.9), Low homogeneity (0.1)",
+      "q": 0.9,
+      "h": 0.1,
+      "g_multiplicative": 0.3058,
+      "gamma_multiplicative": 0.2835,
+      "g_additive": 0.5,
+      "gamma_additive": 0.4
+    },
+    {
+      "scenario": "Low skip (0.1), High homogeneity (0.9)",
+      "q": 0.1,
+      "h": 0.9,
+      "g_multiplicative": 0.3058,
+      "gamma_multiplicative": 0.2835,
+      "g_additive": 0.5,
+      "gamma_additive": 0.4
+    },
+    {
+      "scenario": "High skip (0.9), High homogeneity (0.9)",
+      "q": 0.9,
+      "h": 0.9,
+      "g_multiplicative": 0.6502,
+      "gamma_multiplicative": 0.4901,
+      "g_additive": 0.69,
+      "gamma_additive": 0.514
+    }
+  ],
+  "pending_offline_metrics_note": "Additional metrics (Hits@5, Hit Rate@5, Mean Unique Categories@5, Recommendation Overlap, and additive-controller offline test scores) can be appended here once exported from the complete notebook run."
+}
