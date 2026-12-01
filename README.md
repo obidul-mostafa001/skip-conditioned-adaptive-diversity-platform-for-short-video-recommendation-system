@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Skip-Conditioned Adaptive Diversity Control for Short-Video Recommendation
 
 Interactive research demonstration platform implementing our exact short-video recommendation methodology from `sadproject.ipynb` (Kwai26 dataset).
@@ -80,3 +81,6 @@ python scripts/build_kwai26_artifacts.py --csv /path/to/kwai26_100k.csv --out ar
 1. Import the repository on Vercel with **Root Directory** set to `frontend`.
 2. Add environment variable `VITE_API_BASE_URL=https://your-render-backend.onrender.com`.
 3. Deploy (`vercel.json` handles SPA routing).
+=======
+# skip-conditioned-adaptive-diversity-platform-for-short-video-recommendation-system
+>>>>>>> fb8e538297ec4d8edbb4be1407f6adec8d78668e
