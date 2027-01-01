@@ -1,0 +1,28 @@
+{
+  "verified": 1000,
+  "minimum_hash_distance": 27,
+  "categories": {
+    "Technology": 100,
+    "Sports": 100,
+    "Nature": 100,
+    "Travel": 100,
+    "Food": 100,
+    "Animals": 100,
+    "Education": 100,
+    "Entertainment": 100,
+    "Science": 100,
+    "Lifestyle": 100
+  },
+  "licenses": {
+    "CC BY 3.0": 100,
+    "CC BY-SA 3.0": 251,
+    "CC BY 4.0": 121,
+    "CC BY-SA 2.0": 11,
+    "CC BY-SA 4.0": 402,
+    "CC0": 79,
+    "CC BY 2.5": 15,
+    "CC BY 2.0": 19,
+    "CC BY-SA 2.5": 2
+  },
+  "total_ms": 7631950
+}
