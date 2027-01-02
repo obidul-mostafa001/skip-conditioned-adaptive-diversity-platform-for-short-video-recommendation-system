@@ -21,6 +21,8 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    from app.release import validate
+    validate(settings)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
@@ -37,6 +39,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
+    openapi_url=None if settings.PRODUCTION else "/openapi.json",
     title=settings.APP_NAME,
     version=settings.ALGORITHM_VERSION,
     description=(
@@ -72,4 +75,43 @@ def health_check():
     }
 
 Path(settings.MEDIA_ROOT).mkdir(parents=True,exist_ok=True)
-app.mount("/media", StaticFiles(directory=settings.MEDIA_ROOT), name="media")
+if not settings.PRODUCTION: app.mount("/media", StaticFiles(directory=settings.MEDIA_ROOT), name="media")
+
+from fastapi import HTTPException, Depends
+from app.database import get_db
+from app.core.security import get_current_user
+from app.models.user import User
+from app.models.interaction import Interaction
+from app.models.catalog import Totals
+from sqlalchemy import func
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request,exc):
+    return JSONResponse({"detail":"Check your input and try again."},status_code=422)
+
+@app.middleware("http")
+async def headers(request,call_next):
+    response=await call_next(request)
+    response.headers["X-Content-Type-Options"]="nosniff"
+    response.headers["Referrer-Policy"]="no-referrer"
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"]="no-store"
+    return response
+
+@app.get("/ready")
+def readiness(db=Depends(get_db)):
+    count=db.query(Video).count()
+    if count<1000 or db.get(Revision,1) is None:
+        raise HTTPException(503,"Catalog unavailable")
+    return {"assets":count}
+
+@app.get("/api/ops")
+def operations(user=Depends(get_current_user),db=Depends(get_db)):
+    if not settings.ADMIN_USER_ID or settings.ADMIN_USER_ID!=user.id:
+        raise HTTPException(403,"Operator access only")
+    return dict(accounts=db.query(User).count(),
+                catalog=dict(db.query(Video.category_name,func.count(Video.id)).group_by(Video.category_name).all()),
+                events=dict(db.query(Interaction.event_type,func.count(Interaction.id)).group_by(Interaction.event_type).all()),
+                missing=db.query(func.sum(Totals.plays-Totals.labelled)).scalar() or 0)

@@ -17,3 +17,4 @@ backend/starter/*.jpg
 *.db-*
 *.sqlite*
 *.pem
+backend/starter/portrait/

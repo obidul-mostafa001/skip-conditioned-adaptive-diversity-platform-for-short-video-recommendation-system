@@ -1,3 +1,4 @@
+import Ops from "./pages/Ops";
 import React, { useState, useEffect, createContext, useContext } from "react";
 import {
   BrowserRouter,
@@ -120,6 +121,7 @@ function Studio() {
             <p className="wrap">Syncing…</p>
           ) : (
             <Routes>
+              <Route path="/admin" element={<Ops />} />
               <Route path="/feed" element={<Feed />} />
               <Route path="/topics" element={<Topics />} />
               <Route path="/catalog" element={<Explore />} />
@@ -239,7 +241,9 @@ function Explore() {
     [topic, pick] = useState("All");
   const rows = videos.filter(
     (v) =>
-      (topic === "All" || v.category_name === topic) &&
+      (topic === "All" ||
+        v.category_name === topic ||
+        (topic === "Portrait" && v.portrait_url)) &&
       [v.title, v.creator, v.category_name, v.subcategory]
         .join(" ")
         .toLowerCase()
@@ -259,7 +263,7 @@ function Explore() {
         />
       </label>
       <div className="chips">
-        {["All", ...topics].map((t) => (
+        {["All", "Portrait", ...topics].map((t) => (
           <button key={t} aria-pressed={topic === t} onClick={() => pick(t)}>
             {t}
           </button>
@@ -270,7 +274,7 @@ function Explore() {
   );
 }
 function Profile({ saved }) {
-  const { user, lib, videos } = useContext(Store),
+  const { user, lib, videos, change } = useContext(Store),
     { logout } = useAuth(),
     [history, set] = useState([]),
     [tab, choose] = useState(saved ? "Saved" : "History"),
@@ -304,6 +308,11 @@ function Profile({ saved }) {
   const byId = (id) => videos.find((v) => v.id === id);
   return (
     <section className="wrap">
+      <p>
+        For you stores video IDs, play duration, actions and timestamps for
+        recommendations and analytics. Turning this off stops future feed
+        events. Existing history and saved items remain.
+      </p>
       <small>MY LIBRARY</small>
       <h1>{saved ? "Saved clips" : user.username}</h1>
       <div className="flex gap-5 flex-wrap items-center">
@@ -311,6 +320,16 @@ function Profile({ saved }) {
           <SlidersHorizontal size={16} />
           Edit interests
         </Link>
+        <button
+          className="pill"
+          onClick={() =>
+            change({ action: "consent", enabled: !lib.consent }).catch((e) =>
+              error(e.message),
+            )
+          }
+        >
+          {lib.consent ? "Stop saving feed activity" : "Enable feed history"}
+        </button>
         <button onClick={logout}>Sign out</button>
       </div>
       <div className="chips">

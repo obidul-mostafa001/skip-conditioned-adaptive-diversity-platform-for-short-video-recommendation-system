@@ -34,14 +34,20 @@ export default function Feed() {
   );
 }
 function Stream({ mode, clip }) {
-  const { videos, user, lib } = useContext(Store),
+  const { videos, user, lib, change } = useContext(Store),
     [batch, set] = useState(null),
     [pos, move] = useState(0),
     [err, error] = useState(""),
     [busy, wait] = useState(false);
-  const live = user && mode === "home" && !clip;
+  const needsChoice = user && mode === "home" && !clip && !lib.consent;
+  const live = user && mode === "home" && !clip && lib.consent;
+  const restricted =
+    navigator.connection?.saveData ||
+    /2g/.test(navigator.connection?.effectiveType || "");
   const first =
-    clip || videos.find((v) => v.title.startsWith("Sipi Falls"))?.id;
+    clip ||
+    videos.find((v) => v.portrait_url && v.category_name === "Nature")?.id ||
+    videos.find((v) => v.title.startsWith("Sipi Falls"))?.id;
   const pool =
     mode === "mix"
       ? videos.filter((v) => lib.topics.includes(v.category_name))
@@ -65,7 +71,46 @@ function Stream({ mode, clip }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [live]);
+  const upcoming = rows[(pos + 1) % rows.length];
+  useEffect(() => {
+    if (!upcoming || restricted || needsChoice || rows.length < 2) return;
+    const player = document.createElement("video");
+    player.muted = true;
+    player.preload = live ? "metadata" : "auto";
+    player.src = upcoming.portrait_url || upcoming.video_url;
+    return () => {
+      player.removeAttribute("src");
+      player.load();
+    };
+  }, [upcoming, needsChoice, live]);
+  if (needsChoice)
+    return (
+      <section className="wrap">
+        <small>FOR YOU</small>
+        <h1>Your feed, your choice</h1>
+        <p>
+          Allow Drift to save video IDs, watch duration, skips, likes and
+          timestamps to personalize your feed and show analytics. Change this in
+          Profile at any time. Existing history stays saved. Preview mode only
+          saves explicit library choices.
+        </p>
+        <div className="chips">
+          <button
+            className="primary"
+            onClick={() =>
+              change({ action: "consent", enabled: true }).catch((e) =>
+                error(e.message),
+              )
+            }
+          >
+            Allow feed history
+          </button>
+          <Link to="/catalog">Browse without tracking →</Link>
+        </div>
+        {err}
+      </section>
+    );
   async function next() {
     if (!live) {
       move((i) => i + 1);
@@ -203,7 +248,8 @@ function Player({ v, next, back, live, busy }) {
     token = useRef(crypto.randomUUID?.() || Date.now() + "-" + Math.random()),
     pending = useRef(null);
   const [paused, pause] = useState(true),
-    [fill, fit] = useState(true),
+    [fallback, revert] = useState(false),
+    [fill, fit] = useState(Boolean(v.portrait_url)),
     [full, screen] = useState(!!document.fullscreenElement),
     [err, error] = useState(""),
     [bad, broken] = useState(false),
@@ -331,7 +377,14 @@ function Player({ v, next, back, live, busy }) {
           playsInline
           disablePictureInPicture
           ref={el}
-          src={v.video_url}
+          preload="auto"
+          src={
+            (!fallback &&
+              !navigator.connection?.saveData &&
+              !/2g/.test(navigator.connection?.effectiveType || "") &&
+              v.portrait_url) ||
+            v.video_url
+          }
           poster={v.thumbnail_url}
           style={{ objectFit: fill ? "cover" : "contain" }}
           onClick={play}
@@ -350,7 +403,9 @@ function Player({ v, next, back, live, busy }) {
             tick((e.target.currentTime * 1000) / v.duration_ms)
           }
           onEnded={() => advance("completed")}
-          onError={() => broken(true)}
+          onError={() =>
+            !fallback && v.portrait_url ? revert(true) : broken(true)
+          }
         />
         <div className="topline">
           <span>

@@ -38,3 +38,10 @@ class Video(Base):
 
     interactions = relationship("Interaction", back_populates="video")
     recommendation_logs = relationship("RecommendationLog", back_populates="video")
+
+    @property
+    def portrait_url(self):
+        from app.media_info import portrait
+        variant=portrait().get(self.asset.digest) if self.asset else None
+        if variant:
+            return self.video_url.rsplit("/",1)[0]+"/portrait/"+variant["hash"]+".mp4"

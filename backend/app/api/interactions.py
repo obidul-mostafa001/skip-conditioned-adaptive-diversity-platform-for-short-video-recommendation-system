@@ -19,6 +19,15 @@ def create_interaction(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    from app.config import get_settings
+    from app.api.library import Library
+    from fastapi import HTTPException
+    if get_settings().REQUIRE_CONSENT or get_settings().PRODUCTION:
+        prefs=db.get(Library,current_user.id)
+        if not prefs or not prefs.data.get("consent"):
+            raise HTTPException(403,"Playback consent required")
+        if not payload.client_event_id:
+            raise HTTPException(422,"Event ID required")
     interaction, deduplicated = record_interaction(db, current_user.id, payload)
     video = db.query(Video).filter(Video.id == interaction.video_id).first()
     return InteractionResponse(

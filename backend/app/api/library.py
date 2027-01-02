@@ -21,7 +21,7 @@ class Library(Base):
     __mapper_args__={"version_id_col":version}
 
 class Change(BaseModel):
-    action: Literal["like","dislike","save","follow","topics"]
+    action: Literal["like","dislike","save","follow","topics","consent"]
     video_id: int | None=None
     topics: list[str]=[]
     enabled: bool=True
@@ -38,7 +38,10 @@ def library(user=Depends(get_current_user), db: Session=Depends(get_db)):
 def change(m:Change,user=Depends(get_current_user),db:Session=Depends(get_db)):
     obj=db.get(Library,user.id)
     data=dict(obj.data) if obj else empty()
-    if m.action=="topics":
+    if m.action=="consent":
+        from datetime import datetime,timezone
+        data.update(consent=m.enabled,changed_at=datetime.now(timezone.utc).isoformat(),notice_version=1)
+    elif m.action=="topics":
         if not set(m.topics)<=set(CATEGORIES):
             raise HTTPException(422,"Unknown topic")
         data.update(topics=list(dict.fromkeys(m.topics)),ready=True)

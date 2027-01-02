@@ -11,3 +11,8 @@ def credits():
         return {}
     return {m["digest"]:{k:m[k] for k in ("license", "license_url", "attribution",
             "start_seconds", "source_title", "credit")} for m in json.loads(path.read_text(encoding="utf-8"))}
+
+@lru_cache(maxsize=1)
+def portrait():
+    p=Path(__file__).resolve().parents[1]/"starter"/"portrait.json"
+    return json.loads(p.read_text()) if p.exists() else {}

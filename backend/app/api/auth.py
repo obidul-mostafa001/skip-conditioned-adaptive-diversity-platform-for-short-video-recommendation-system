@@ -1,3 +1,9 @@
+from sqlalchemy.exc import IntegrityError
+from collections import defaultdict,deque
+from threading import Lock
+from time import monotonic
+from fastapi import Request
+from app.config import get_settings
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -6,11 +12,35 @@ from app.database import get_db
 from app.models.user import User
 from app.schemas.user import AuthTokenResponse, UserLoginRequest, UserRegisterRequest, UserResponse
 
-router = APIRouter(prefix="/api/auth", tags=["Authentication"])
+_requests=defaultdict(deque)
+_guard=Lock()
+
+def throttle(request:Request):
+    if not get_settings().PRODUCTION or request.method!="POST":
+        return
+    now=monotonic()
+    with _guard:
+        if len(_requests)>4096:
+            for key in list(_requests):
+                if _requests[key][-1]<now-60:
+                    del _requests[key]
+        key=request.client.host if request.client else "unknown"
+        if len(_requests)>4096 and key not in _requests:
+            raise HTTPException(429,"Retry later")
+        q=_requests[key]
+        while q and q[0]<now-60:
+            q.popleft()
+        if len(q)>=12:
+            raise HTTPException(429,"Retry later",headers={"Retry-After":"60"})
+        q.append(now)
+
+router = APIRouter(prefix="/api/auth", tags=["Authentication"],dependencies=[Depends(throttle)])
 
 
 @router.post("/register", response_model=AuthTokenResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: UserRegisterRequest, db: Session = Depends(get_db)):
+    if len(payload.password.encode())>72 or (get_settings().PRODUCTION and len(payload.password)<12):
+        raise HTTPException(422,"Use at least 12 characters and at most 72 UTF-8 bytes")
     if db.query(User).filter(User.email == payload.email.lower()).first():
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
     if db.query(User).filter(User.username == payload.username).first():
@@ -22,7 +52,11 @@ def register(payload: UserRegisterRequest, db: Session = Depends(get_db)):
         password_hash=hash_password(payload.password),
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409,"Account already exists")
     db.refresh(user)
 
     token = create_access_token(user.id, user.username)

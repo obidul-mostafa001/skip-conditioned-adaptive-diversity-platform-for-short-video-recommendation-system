@@ -7,6 +7,14 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     SEED_DEMO: bool = False
+    PRODUCTION: bool = False
+    SUPABASE_PROJECT_URL: str = ""
+    SUPABASE_POOLER_HOST: str = ""
+    SUPABASE_DB_PASSWORD: str = ""
+    PRIVATE_SCHEMA: bool = False
+    ADMIN_USER_ID: int = 0
+    REQUIRE_CONSENT: bool = False
+    CDN_RECEIPT: str = ""
     MEDIA_ROOT: str = "media181"
     MEDIA_BASE: str = "http://localhost:8000/media"
     APP_NAME: str = "Skip-Conditioned Adaptive Diversity Control Platform"
@@ -35,4 +43,5 @@ class Settings(BaseSettings):
 
 @lru_cache()
 def get_settings() -> Settings:
-    return Settings()
+    from app.supa import configure
+    return configure(Settings())

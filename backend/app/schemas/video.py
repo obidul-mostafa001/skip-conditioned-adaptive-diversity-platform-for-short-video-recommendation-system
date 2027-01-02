@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 
 class VideoResponse(BaseModel):
+    portrait_url: Optional[str] = None
     id: int
     title: str
     source_url: Optional[str] = None

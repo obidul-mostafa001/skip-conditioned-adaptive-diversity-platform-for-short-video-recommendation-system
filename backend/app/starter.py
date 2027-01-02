@@ -7,6 +7,8 @@ from app.catalog import Base,engine,SessionLocal,get_settings,Video,Asset,Revisi
 
 def install():
     config=get_settings()
+    from app.release import validate
+    validate(config)
     if config.SEED_DEMO:
         raise ValueError("Disable demo seeding")
     root=Path(__file__).resolve().parents[1]/"starter"
@@ -33,31 +35,48 @@ def install():
         if db.get(Revision,1) is None:
             rebuild(db)
         lock(db)
+        by_source={a.source:a for a in db.query(Asset)}
+        by_id={v.id:v for v in db.query(Video)}
+        tags={(v.category_id,v.category_name) for v in by_id.values()}
+        pending=[]
         for row in manifest:
             d=row["digest"]
             for ext,checksum in [(".mp4",d),(".jpg",row["poster_sha"])]:
                 if len(d)!=64 or any(c not in "0123456789abcdef" for c in d):
                     raise ValueError("Invalid digest")
+                if config.PRODUCTION:
+                    continue
                 file=root/(d+ext)
                 if hashlib.sha256(file.read_bytes()).hexdigest()!=checksum:
                     raise ValueError(f"Checksum failure for {file.name}")
                 if file.resolve()!=(out/file.name).resolve():
                     shutil.copyfile(file,out/file.name)
             url=config.MEDIA_BASE.rstrip("/")+"/"+d
-            old=db.query(Asset).filter_by(source=row["source"]).first()
+            from app.media_info import portrait
+            extra=portrait().get(d)
+            if extra and not config.PRODUCTION:
+                h=extra["hash"]
+                src=root/"portrait"/(h+".mp4")
+                if hashlib.sha256(src.read_bytes()).hexdigest()!=h:
+                    raise ValueError("Portrait integrity failure")
+                (out/"portrait").mkdir(exist_ok=True)
+                if root.resolve()!=out.resolve():
+                    shutil.copyfile(src,out/"portrait"/src.name)
+            old=by_source.get(row["source"])
             if old:
                 if old.digest!=d:
                     raise ValueError("Existing asset differs")
-                v=db.get(Video,old.video_id)
+                v=by_id[old.video_id]
                 v.video_url,v.thumbnail_url=url+".mp4",url+".jpg"
                 continue
-            if db.query(Video).filter(Video.category_id==row["category_id"],
-                                      Video.category_name!=row["category_name"]).first():
+            if any(k==row["category_id"] and n!=row["category_name"] for k,n in tags):
                 raise ValueError("Tag conflict")
             v=Video(**{k:row[k] for k in ("category_id","category_name","creator","duration_ms","title")},
                     popularity_count=0,is_demo_asset=False,video_url=url+".mp4",thumbnail_url=url+".jpg")
             db.add(v)
-            db.flush()
+            pending.append((v,row))
+        db.flush()
+        for v,row in pending:
             db.add(Asset(video_id=v.id,**{k:row[k] for k in ("source","rights","digest","fingerprint","subcategory")}))
         db.commit()
         print("Installed catalog size",db.query(Asset).count())

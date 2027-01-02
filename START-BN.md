@@ -1,4 +1,6 @@
-# Drift • Phase 18.2
+> Phase 18.4.1 • For Supabase use Supabase-18.4.1-BN.md. It replaces the earlier cloud instructions below.
+
+# Drift • Phase 18.3
 
 ## কীভাবে চালাবে
 
@@ -14,4 +16,8 @@
 
 ## GitHub
 
-Phase18.2-Source.zip থেকে extract করা backend, frontend, sourcing, .gitignore ও সহায়ক ফাইলগুলো আলাদা branch-এ রাখো। ZIP নিজে commit কোরো না। পুরোনো repository-তে থাকলে আগে diff দেখে মিলিয়ে নাও। পুরোনো .env বা database বদলাবে না। .gitignore আগে track করা ফাইল বাদ দেয় না। git status ও staged diff দেখে media, database বা secret নেই নিশ্চিত হও। Source ZIP-তে ১,০০০টি MP4 আর JPG নেই। স্থানীয়ভাবে চালাতে পূর্ণ ZIP ব্যবহার করো অথবা Phase 18.1 থেকে backend/starter-এর MP4 ও JPG কপি করো। Public deployment-এর আগে README-র cloud ও rights অংশ দেখো।
+Phase18.3-Source.zip থেকে extract করা backend, frontend, sourcing, .gitignore ও সহায়ক ফাইলগুলো আলাদা branch-এ রাখো। ZIP নিজে commit কোরো না। পুরোনো repository-তে থাকলে আগে diff দেখে মিলিয়ে নাও। পুরোনো .env বা database বদলাবে না। .gitignore আগে track করা ফাইল বাদ দেয় না। git status ও staged diff দেখে media, database বা secret নেই নিশ্চিত হও। Source ZIP-তে ১,০০০টি MP4 আর JPG নেই। স্থানীয়ভাবে চালাতে পূর্ণ ZIP ব্যবহার করো অথবা Phase 18.3-এর পূর্ণ ZIP থেকে backend/starter-এর MP4, JPG ও portrait ফোল্ডার কপি করো। Public deployment-এর আগে README-র cloud ও rights অংশ দেখো।
+
+## নতুন ফিচার
+
+Explore-এ Portrait বেছে নিলে উন্নত সংস্করণগুলো দেখবে। ডেটা সেভার চালু থাকলে ছোট ফাইল চলতে পারে। For you প্রথমবার খোলার সময় history রাখার অনুমতি চাইবে। Profile থেকে পরে বন্ধ করা যাবে। পুরোনো তথ্য নিজে থেকে মুছে যাবে না। অ্যাডমিনের জন্য /admin। সেটআপ ও deploy করার আগে RELEASE.md দেখো। এই ZIP স্থানীয়ভাবে যাচাই করা হয়েছে। লাইভ সাইটে এখনও প্রকাশ করা হয়নি।

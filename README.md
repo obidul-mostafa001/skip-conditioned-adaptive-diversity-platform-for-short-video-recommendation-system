@@ -1,6 +1,8 @@
-# Drift | Phase 18.2
+> Phase 18.4.1 • For Supabase use Supabase-18.4.1-BN.md. It replaces the earlier cloud instructions below.
 
-Use the full archive for local playback. Source-only users must restore the matching Phase 18.1 MP4 and JPEG files into backend/starter before installation. Catalog.html is only the legacy offline viewer in the full archive. The app starts at /feed.
+# Drift 18.3 • staging candidate
+
+Use the full archive for local playback. Source-only users must restore the matching Phase 18.3 MP4, portrait directory and JPEG files into backend/starter before installation. Catalog.html is only the legacy offline viewer in the full archive. The app starts at /feed.
 
 ## Run locally
 
@@ -43,10 +45,10 @@ See Phase18.1-Credits.csv or backend/starter/index.json for creator credits, ori
 
 Evidence in sourcing/commons-evidence.json is based on Wikimedia Commons file metadata. No independent legal assessment of authorship, personality rights, trademarks or commercial clearance is included. Review the original pages before public redistribution. Preserve the attribution and license notices when sharing. See https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia and individual Creative Commons links. Media terms apply individually.
 
-## Phase 18.2 deployment
+## Phase 18.3 deployment
 
 Keep the JWT secret stable between restarts and outside Git. Back up any existing database before running Alembic. A Phase 18.1 database managed by Alembic can upgrade to 0004_library. If an old DB has no migration history, use a fresh database for this build. The account library stores creator names as supplied by the catalog. Two contributors with identical display names share a follow filter. Like records a historical like in For you. Removing it changes the library without rewriting event history. Dislike, save, follow and interests are stored outside the scoring tables. Swipe up sends Next. Skip explicitly flags a skip. Terminal updates use an idempotency key. Closing the page mid-play does not finalize the event.
 
-For optional S3-compatible storage, run from backend with the media pack and virtual environment. Install boto3 separately with python -m pip install boto3. Use a dedicated bucket or namespace, AWS credential chain, S3_BUCKET, optional S3_ENDPOINT, and MEDIA_BASE set to the HTTPS CDN URL ending in /media. Configure CDN read access, GET/HEAD, byte ranges, and the frontend origin. Keep bucket write access private. Run python -m app.cloud for the offline checksum check. Only after reviewing rights and storage costs, python -m app.cloud --apply uploads or replaces 2,000 digest-named objects under media/ and checks a byte range on each public URL. A failed check may leave partial uploads. Rerun after fixing the endpoint. Run python -m app.starter with that MEDIA_BASE to update catalog URLs, then restart the backend. Keep index.json for attribution. The installer still needs local assets and copies them into MEDIA_ROOT by default. No cloud resources were provisioned. The upload integration was tested with simulated storage.
+See RELEASE.md for Vercel, PostgreSQL, S3 and API deployment. The source archive contains metadata only. For a complete local installation use the full archive.
 
-The local browser checks used temporary accounts. The website loads up to 1,000 catalog entries in two requests. This design targets this fixed pack. No production load test or physical-device certification was performed. Media credits apply to both posters and clips. Do not commit secrets, archives, database files, or media binaries.
+The local browser checks used temporary accounts. The website loads up to 1,000 catalog entries in two requests. This design targets this fixed pack. No public internet load test or physical-device certification was performed. Media credits apply to both posters and clips. Do not commit secrets, archives, database files, or media binaries.

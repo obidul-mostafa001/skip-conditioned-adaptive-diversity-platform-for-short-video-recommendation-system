@@ -66,11 +66,11 @@ export default function Register() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300">Password (min 6 chars)</label>
+            <label className="block text-xs font-medium text-slate-300">Password (min 12 chars, max 72 UTF-8 bytes)</label>
             <input
               type="password"
               required
-              minLength={6}
+              minLength={12}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"

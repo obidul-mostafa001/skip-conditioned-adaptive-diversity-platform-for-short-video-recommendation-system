@@ -1,3 +1,4 @@
+import json
 """Exercise the storage contract with a fake bucket. No network or credentials."""
 from types import SimpleNamespace
 from pathlib import Path
@@ -21,4 +22,4 @@ def test_upload_contract(monkeypatch):
     monkeypatch.setattr(cloud,"urlopen",fetch)
     monkeypatch.setitem(sys.modules,"boto3",SimpleNamespace(client=lambda *a,**kw:SimpleNamespace(upload_file=upload)))
     cloud.publish("fixtures",True)
-    assert len(uploads)==2000
+    assert len(uploads)==2000+len(json.loads(Path("starter/portrait.json").read_text()))

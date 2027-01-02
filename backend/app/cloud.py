@@ -16,6 +16,12 @@ def publish(bucket,apply):
             files[name]=(mime,m[key])
     if len(files)!=2000:
         raise ValueError("Incomplete pack")
+    for item in json.loads((root/"portrait.json").read_text()).values():
+        digest=item["hash"]
+        name="portrait/"+digest+".mp4"
+        if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:
+            raise ValueError("Invalid portrait")
+        files[name]=("video/mp4",digest)
     print(len(files),"assets verified")
     if not apply:
         return
@@ -32,6 +38,8 @@ def publish(bucket,apply):
             if r.status!=206 or r.read(100)!=(root/name).read_bytes()[:100]:
                 raise ValueError("Check CDN ranges for "+name)
     print("Uploads and delivery checks complete")
+    from app.release import receipt
+    print("CDN_RECEIPT="+receipt(get_settings()))
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()

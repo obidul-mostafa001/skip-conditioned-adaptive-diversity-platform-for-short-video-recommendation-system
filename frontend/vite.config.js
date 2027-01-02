@@ -7,3 +7,7 @@ export default defineConfig({
     port: 5173,
   },
 });
+
+if(process.env.VERCEL_ENV==="production" && !/^https:\/\//.test(process.env.VITE_API_BASE_URL || "")){
+  throw new Error("Production requires VITE_API_BASE_URL with the HTTPS backend origin")
+}

@@ -1,14 +1,14 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/$/, "");
 
 export function getStoredToken() {
-  return localStorage.getItem("recsys_access_token");
+  return sessionStorage.getItem("recsys_access_token");
 }
 
 export function setStoredToken(token) {
   if (token) {
-    localStorage.setItem("recsys_access_token", token);
+    sessionStorage.setItem("recsys_access_token", token);
   } else {
-    localStorage.removeItem("recsys_access_token");
+    sessionStorage.removeItem("recsys_access_token");
   }
 }
 
